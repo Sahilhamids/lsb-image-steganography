@@ -34,6 +34,7 @@ Status do_encoding(EncodeInfo *encInfo) {
     encode_byte_to_lsb(magic_str[i], (buffer + idx));
     idx += 8; // 1 byte of message needs 8 bytes of pixcel
   }
+  printf("✔ Encoding magic string ........ done\n");
   // Step 4: Encode extension size
   unsigned int ext_size = strlen(encInfo->extn_secret_file);
   char *byte_ptr = (char *)&ext_size;
@@ -58,6 +59,7 @@ Status do_encoding(EncodeInfo *encInfo) {
     idx += 8;
   }
 
+  printf("✔ Encoding file size ........... done\n");
   // Step 7: Encode secret message/file
   char *secret_buffer = (char *)malloc(
       sizeof(char) *
@@ -84,6 +86,7 @@ Status do_encoding(EncodeInfo *encInfo) {
     idx += 8;
   }
 
+  printf("✔ Encoding secret data ......... done\n");
   // Step 8: Copy buffer to the output file
   if (fwrite(buffer, buffer_size, 1, encInfo->fptr_stego_image) != 1) {
     printf("Error: In function do_encoding() writing to output file failed!\n");
@@ -96,7 +99,7 @@ Status do_encoding(EncodeInfo *encInfo) {
 
   free(buffer);
   free(secret_buffer);
-  printf("Info: Encoded successfully!\n");
+  printf("🎉 Encoding successful → %s\n", encInfo->stego_image_fname);
   return e_success;
 }
 
@@ -208,11 +211,24 @@ Status can_encode(EncodeInfo *encInfo) {
   // header
   long long available_capacity = encInfo->src_image_size - 54;
 
+  // Read BMP width/height (offsets 18 and 22 in the header)
+  int width = 0, height = 0;
+  fseek(encInfo->fptr_src_image, 18, SEEK_SET);
+  if (fread(&width, sizeof(int), 1, encInfo->fptr_src_image) != 1 ||
+      fread(&height, sizeof(int), 1, encInfo->fptr_src_image) != 1) {
+    printf("ERROR: Unable to read BMP dimensions.\n");
+    return e_failure;
+  }
+  rewind(encInfo->fptr_src_image);
+  printf("✔ Image size: %d x %d\n", width, height < 0 ? -height : height);
+  printf("✔ Message size: %lu bytes\n", encInfo->size_secret_file);
+
   // 6. Validate capacity
   if (available_capacity < required_capacity) {
     printf("ERROR: Image size is too small to hold the secret data.\n");
     return e_failure;
   }
+  printf("✔ Capacity check passed\n");
 
   return e_success;
 }

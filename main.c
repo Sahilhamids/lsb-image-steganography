@@ -29,8 +29,6 @@ int main(int argc, char *argv[])
     switch (op_type)
     {
         case e_encode:
-            printf("INFO: Selected Encoding.\n");
-
             // For encoding, at least 4 CLA arguments are required
             if (argc < 4)
             {
@@ -44,7 +42,7 @@ int main(int argc, char *argv[])
             {
                 return e_failure;
             }
-
+            printf("✔ Arguments validated\n");
             // Execute encoding orchestrator
             if (do_encoding(&enc_info) == e_failure)
             {
@@ -54,8 +52,6 @@ int main(int argc, char *argv[])
             break;
 
         case e_decode:
-            printf("INFO: Selected Decoding.\n");
-
             // For decoding, at least 3 arguments required
             if (argc < 3)
             {

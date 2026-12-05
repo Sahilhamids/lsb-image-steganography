@@ -7,10 +7,8 @@
 
 Status do_decoding(EncodeInfo *encInfo)
 {
-    printf("Info: Decoding bmp image.");
     //Step 1: Move the pointer ahead of header
     fseek(encInfo->fptr_stego_image, 54, SEEK_SET);
-    printf(".");
 
     //Step 2: Check for magic string
     char magic_str[10];
@@ -21,14 +19,14 @@ Status do_decoding(EncodeInfo *encInfo)
         magic_str[i] = byte;
     }
     magic_str[2] = '\0';
-    printf(".");
     if (strcmp(magic_str,"#*") != 0)
     {
         printf("ERROR: Secrete message not found in this image.\n");
         fclose(encInfo->fptr_stego_image);
         return e_failure;
     }
-    printf(".");
+
+    printf("✔ Magic string verified\n");
 
     // Step 3: Decode the size of file extension
     unsigned int extn_size = 0;
@@ -38,17 +36,24 @@ Status do_decoding(EncodeInfo *encInfo)
         byte = decode_byte_from_lsb(encInfo);
         extn_size |= ((unsigned int)byte << (i * 8)); // shift decoded byte by 1 byte each time 
     }
-    printf(".");
 
     // Step 4: Extract file extension bytes
     char extn_str[32];
+    if (extn_size >= sizeof(extn_str))
+    {
+        printf("ERROR: Corrupt extension size in image.\n");
+        fclose(encInfo->fptr_stego_image);
+        return e_failure;
+    }
     for (int i = 0; i < extn_size; i++)
     {
         extn_str[i] = decode_byte_from_lsb(encInfo);
     }
     extn_str[extn_size] = '\0'; // Null terminate the string
-    strcat(encInfo->secret_fname, extn_str);
-    printf(".");
+    // Append extension only if the output name doesn't already end with it
+    size_t nlen = strlen(encInfo->secret_fname), elen = strlen(extn_str);
+    if (nlen < elen || strcmp(encInfo->secret_fname + nlen - elen, extn_str) != 0)
+        strcat(encInfo->secret_fname, extn_str);
 
     // Step 5: Extract secret_file size
     unsigned long int secret_size = 0;
@@ -58,7 +63,6 @@ Status do_decoding(EncodeInfo *encInfo)
         byte = decode_byte_from_lsb(encInfo);
         secret_size |= ((unsigned long int)byte << (i * 8));
     }
-    printf(".");
 
     // Step 6: Extract the secret message in buffer and save it to the file
     // Allocate a buffer for message based on secret_size
@@ -69,14 +73,12 @@ Status do_decoding(EncodeInfo *encInfo)
         fclose(encInfo->fptr_stego_image);
         return e_failure;
     }
-    printf(".");
 
     // Read the secret message bytes into the buffer
     for(unsigned long int i = 0; i < secret_size; i++)
     {
         buffer[i] = decode_byte_from_lsb(encInfo);
     }
-    printf(".");
 
     // Step 7: Open output file and save decoded content
     encInfo->fptr_secret = fopen(encInfo->secret_fname, "w");
@@ -95,14 +97,15 @@ Status do_decoding(EncodeInfo *encInfo)
         free(buffer);
         return e_failure;
     }
-    printf(".\n");
+
+    printf("✔ Decoding secret data ......... done\n");
 
     // Clean up
     free(buffer);
     fclose(encInfo->fptr_secret);
     fclose(encInfo->fptr_stego_image);
     
-    printf("Info: Secret file decoded successfully as '%s'!\n", encInfo->secret_fname);
+    printf("🎉 Decoding successful → %s\n", encInfo->secret_fname);
     return e_success;
 }
 

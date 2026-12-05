@@ -105,7 +105,7 @@ gcc *.c -o stego
 ### 🔓 Decode (reveal a message)
 
 ```bash
-./stego -d <stego.bmp> [output.txt]
+./stego -d <stego.bmp> [output_name]
 ```
 
 ```bash
@@ -117,8 +117,8 @@ gcc *.c -o stego
 ```text
 $ ./stego -e beautiful.bmp secret.txt stego.bmp
 ✔ Arguments validated
-✔ Image size: 1920 x 1080
-✔ Message size: 42 bytes
+✔ Image size: 1024 x 768
+✔ Message size: 20 bytes
 ✔ Capacity check passed
 ✔ Encoding magic string ........ done
 ✔ Encoding file size ........... done
@@ -131,7 +131,13 @@ $ ./stego -d stego.bmp decoded.txt
 🎉 Decoding successful → decoded.txt
 ```
 
-> ⚠️ Adjust the output above to match your program's actual messages.
+### 🖼️ Before vs After
+
+| Original (`beautiful.bmp`) | Stego (`stego.bmp`) |
+|:---:|:---:|
+| ![original](beautiful.jpg) | ![stego](stego.jpg) |
+
+Can you spot the difference? Neither can your eyes, but `stego.bmp` carries the hidden message.
 
 ---
 
@@ -139,15 +145,20 @@ $ ./stego -d stego.bmp decoded.txt
 
 ```text
 lsb-image-steganography/
-├── 📄 main.c          # Entry point, argument parsing
-├── 📄 encode.c        # Encoding logic
-├── 📄 decode.c        # Decoding logic
-├── 📄 *.h             # Headers & type definitions
-├── 🖼️ beautiful.bmp   # Sample cover image
-└── 📄 secret.txt      # Sample secret message
+├── 📄 main.c        # Entry point, CLI argument handling
+├── 📄 encode.c/.h   # Capacity check, header copy, LSB encoding
+├── 📄 decode.c/.h   # Magic string check, LSB decoding
+├── 📄 types.h       # Shared enums and EncodeInfo struct
+├── 🖼️ beautiful.bmp # Sample cover image
+└── 📄 secret.txt    # Sample secret message
 ```
 
-> ✏️ Update file names to match your repo.
+### 📦 Hidden data layout
+
+```text
+[ 54-byte BMP header ][ "#*" ][ ext size ][ ext ][ file size ][ secret data ... ]
+        untouched       magic     4 B      ".txt"     8 B        1 char = 8 bytes
+```
 
 ---
 
