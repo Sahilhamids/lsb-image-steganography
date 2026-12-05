@@ -135,7 +135,7 @@ $ ./stego -d stego.bmp decoded.txt
 
 | Original (`beautiful.bmp`) | Stego (`stego.bmp`) |
 |:---:|:---:|
-| ![original](beautiful.jpg) | ![stego](stego.jpg) |
+| ![original](beautiful.bmp) | ![stego](stego.bmp) |
 
 Can you spot the difference? Neither can your eyes, but `stego.bmp` carries the hidden message.
 
