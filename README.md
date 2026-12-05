@@ -206,7 +206,7 @@ Contributions are welcome.
 
 ## 👨‍💻 Author
 
-**Sahil**
+**Sahil Hamid Shaikh**
 
 [![GitHub](https://img.shields.io/badge/GitHub-Sahilhamids-181717?style=for-the-badge&logo=github)](https://github.com/Sahilhamids)
 
