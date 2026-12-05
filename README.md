@@ -129,10 +129,6 @@ $ ./stego -d stego.bmp decoded.txt
 ✔ Magic string verified
 ✔ Decoding secret data ......... done
 🎉 Decoding successful → decoded.txt
-```
-
-> ⚠️ Adjust the output above to match your program's actual messages.
-
 ---
 
 ## 📂 Project Structure
